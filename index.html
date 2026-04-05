@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Исследование Эхо-камеры</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="echo-container">
+        <h1>Феномен Эхо-камеры</h1>
+        <div style="text-align: center;">
+            <span class="badge">AI Powered Agent</span>
+        </div>
+
+        <div id="ai-agent">
+            <div id="chat-box">
+                <div class="agent-msg">
+                    <b>Агент:</b> Здравствуйте. Я — ваш интеллектуальный оппонент. Моя задача — помочь вам преодолеть <i>предвзятость подтверждения</i>. Какое суждение мы подвергнем критическому анализу сегодня?
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <textarea id="user-opinion" placeholder="Введите ваше утверждение для анализа..."></textarea>
+            <button id="main-btn" onclick="analyze()">Проанализировать альтернативы</button>
+        </div>
+
+        <p style="font-size: 10px; color: #a0aec0; margin-top: 20px; text-align: center;">
+            Индивидуальный школьный проект, 2026 г.
+        </p>
+    </div>
+
+    <script>
+        async function analyze() {
+            const input = document.getElementById('user-opinion');
+            const chatBox = document.getElementById('chat-box');
+            const userText = input.value.trim();
+
+            if (!userText) {
+                alert("Пожалуйста, введите текст!");
+                return;
+            }
+
+            chatBox.innerHTML += `<div class="user-msg">Вы: ${userText}</div>`;
+            input.value = "";
+
+            const typing = document.createElement("div");
+            typing.className = "agent-msg";
+            typing.innerHTML = "<b>Агент:</b> Формирую критический анализ...";
+            chatBox.appendChild(typing);
+
+            const agentContainer = document.getElementById('ai-agent');
+            agentContainer.scrollTop = agentContainer.scrollHeight;
+
+            try {
+                // ИСПОЛЬЗУЕМ ОТКРЫТУЮ НЕЙРОСЕТЬ (Без токенов и блокировок!)
+                // Формируем скрытую инструкцию для ИИ
+                const aiPrompt = `Ты — эксперт-социолог. Кратко, вежливо и аргументированно оспорь следующее мнение на русском языке, чтобы помочь человеку увидеть ситуацию с другой стороны. Мнение: "${userText}"`;
+
+                // Кодируем текст в безопасный для ссылки формат
+                const targetUrl = `https://text.pollinations.ai/prompt/${encodeURIComponent(aiPrompt)}`;
+
+                // Отправляем простой запрос (браузеры его обожают, никаких CORS)
+                const response = await fetch(targetUrl);
+
+                if (!response.ok) {
+                    typing.innerHTML = `<b>Агент:</b> Ошибка сервера (${response.status}). Попробуйте еще раз!`;
+                    return;
+                }
+
+                // Получаем чистый текстовый ответ
+                const aiText = await response.text();
+
+                typing.innerHTML = `<b>Агент:</b> ${aiText}`;
+
+            } catch (e) {
+                typing.innerHTML = `<b>Агент:</b> Ошибка связи. Проверьте подключение к интернету.`;
+                console.error("Критическая ошибка:", e);
+            }
+
+            agentContainer.scrollTop = agentContainer.scrollHeight;
+        }
+    </script>
+</body>
+</html>
